@@ -6,14 +6,40 @@ that pass on the real cart (cart.py) but fail on each buggy copy.
 Read the rules at the top of cart.py, then test them, including the edges.
 Run `python quest.py 5` to see which bugs you've caught.
 """
+#pyright: basic
 import pytest  # noqa: F401
-
+# from cart import Cart as CartClass
 
 def test_add_one_item(Cart):
     cart = Cart()
-    cart.add("notebook", 120)
-    assert cart.subtotal() == 120
+    cart.add("Phone",30000)
+    assert cart.subtotal() == 30000
 
+def test_add_none(Cart):
+    cart = Cart()
+    assert cart.subtotal() == 0
+
+def test_subtotal_uses_quantity(Cart):
+    cart = Cart()
+    cart.add("pen",50,qty=3)
+    assert cart.subtotal() == 150
+
+def test_free_shipping_at_boundary(Cart):
+    cart = Cart()
+    cart.add("backpack", 500)
+    assert cart.shipping() == 0
+
+def test_no_free_shipping_at_boundary(Cart):
+    cart = Cart()
+    cart.add("belt", 200)
+    assert cart.shipping() == 40
+
+def test_coupon_cannot_be_applied_twice(Cart):
+    cart = Cart()
+    cart.add("book", 200)
+    cart.apply_coupon("SAVE10")
+    with pytest.raises(ValueError):
+        cart.apply_coupon("SAVE10")
 
 # TODO 5.1 · Write a test that would catch a cart that forgets quantities.
 # TODO 5.2 · Write a test right at the free-shipping line.
